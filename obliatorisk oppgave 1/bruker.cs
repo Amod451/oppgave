@@ -1,17 +1,9 @@
-﻿namespace obliatorisk_oppgave_1;
-
-public class bruker
+﻿namespace ObligatoriskOppgave1.Klasser
 {
-    public int Id { get; set; } 
-    public string Name { get; set; } 
-    public string Email { get; set; }
-
-    public bruker(int id, string name, string email)
+    public abstract class Bruker
     {
-        Id = id;
-        this.Name = name;
-        this.Email = email; 
-        
-    }  
-    
+        public string Id { get; set; } = "";
+        public string Navn { get; set; } = "";
+        public string Epost { get; set; } = "";
+    }
 }

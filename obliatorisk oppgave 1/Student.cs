@@ -1,10 +1,9 @@
-﻿namespace obliatorisk_oppgave_1;
+﻿using System.Collections.Generic;
 
-public class Student : bruker 
+namespace ObligatoriskOppgave1.Klasser
 {
-    public Student(int id, string name, string email) : base(id, name, email)
-    
-        { 
-            
-        }
+    public class Student : Bruker
+    {
+        public List<Kurs> PåmeldteKurs { get; set; } = new List<Kurs>();
+    }
 }
