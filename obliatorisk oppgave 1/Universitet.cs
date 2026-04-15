@@ -1,7 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
-using ObligatoriskOppgave1;
 
 namespace ObligatoriskOppgave1.Klasser
 {
@@ -14,221 +13,272 @@ namespace ObligatoriskOppgave1.Klasser
 
         public Universitet()
         {
-            LeggTilDummyData(); // 
+            LeggTilDummyData();
         }
+
+        // ================= KURS =================
 
         public void OpprettKurs()
         {
             Console.Write("Kurskode: ");
             string kode = Console.ReadLine();
-            Console.Write("Kursnavn: ");
-            string navn = Console.ReadLine();
-            Console.Write("Studiepoeng: ");
-            double.TryParse(Console.ReadLine(), out double studiepoeng);
-            Console.Write("Maks antall plasser: ");
-            int.TryParse(Console.ReadLine(), out int kapasitet);
 
-            kursListe.Add(new Kurs { Kode = kode, Navn = navn, Studiepoeng = studiepoeng, MaksKapasitet = kapasitet });
-            Console.WriteLine($"Kurs {kode} - {navn} ble opprettet!");
+            if (kursListe.Any(k => k.Kode == kode))
+            {
+                Console.WriteLine("Kurs finnes allerede!");
+                return;
+            }
+
+            Console.Write("Navn: ");
+            string navn = Console.ReadLine();
+
+            Console.Write("Studiepoeng: ");
+            double stp = double.Parse(Console.ReadLine());
+
+            Console.Write("Maks kapasitet: ");
+            int kapasitet = int.Parse(Console.ReadLine());
+
+            kursListe.Add(new Kurs
+            {
+                Kode = kode,
+                Navn = navn,
+                Studiepoeng = stp,
+                MaksKapasitet = kapasitet
+            });
+
+            Console.WriteLine("Kurs opprettet!");
+        }
+
+        public void SøkPåKurs()
+        {
+            Console.Write("Søk: ");
+            string query = Console.ReadLine().ToLower();
+
+            var resultater = kursListe
+                .Where(k => k.Kode.ToLower().Contains(query) ||
+                            k.Navn.ToLower().Contains(query));
+
+            foreach (var k in resultater)
+                Console.WriteLine($"{k.Kode} - {k.Navn}");
         }
 
         public void MeldPåStudent()
         {
-            Console.Write("Skriv inn StudentID: ");
+            Console.Write("StudentID: ");
             string studentId = Console.ReadLine();
+
             var student = brukere.OfType<Student>().FirstOrDefault(s => s.Id == studentId);
 
-            if (student == null)
-            {
-                Console.WriteLine("Student ikke funnet. (Tips: Prøv ID 'S01' eller 'S02')");
-                return;
-            }
+            Console.Write("Kurskode: ");
+            string kode = Console.ReadLine();
 
-            Console.Write("Skriv inn Kurskode: ");
-            string kursKode = Console.ReadLine();
-            var kurs = kursListe.FirstOrDefault(c => c.Kode.Equals(kursKode, StringComparison.OrdinalIgnoreCase));
+            var kurs = kursListe.FirstOrDefault(k => k.Kode == kode);
 
-            if (kurs == null)
+            if (student == null || kurs == null)
             {
-                Console.WriteLine("Kurs ikke funnet.");
-                return;
-            }
-
-            if (!kurs.HarKapasitet)
-            {
-                Console.WriteLine("Kurset er dessverre fullt.");
+                Console.WriteLine("Fant ikke student eller kurs");
                 return;
             }
 
             if (kurs.PåmeldteStudenter.Contains(student))
             {
-                Console.WriteLine("Studenten er allerede meldt på dette kurset.");
+                Console.WriteLine("Allerede påmeldt");
                 return;
             }
 
             kurs.PåmeldteStudenter.Add(student);
             student.PåmeldteKurs.Add(kurs);
-            Console.WriteLine($"{student.Navn} ble vellykket meldt på {kurs.Navn}.");
+
+            Console.WriteLine("Påmeldt!");
         }
 
         public void PrintKursOgDeltakere()
         {
-            if (!kursListe.Any())
-            {
-                Console.WriteLine("Ingen kurs er registrert ennå.");
-                return;
-            }
-
-            foreach (var kurs in kursListe)
-            {
-                Console.WriteLine($"\nKurs: {kurs.Kode} - {kurs.Navn} ({kurs.Studiepoeng} STP) | Kapasitet: {kurs.PåmeldteStudenter.Count}/{kurs.MaksKapasitet}");
-                Console.WriteLine("Deltakere:");
-                if (kurs.PåmeldteStudenter.Any())
-                {
-                    foreach (var student in kurs.PåmeldteStudenter)
-                    {
-                        Console.WriteLine($"  - {student.Id}: {student.Navn}");
-                    }
-                }
-                else
-                {
-                    Console.WriteLine("  Ingen deltakere registrert.");
-                }
-            }
+            foreach (var k in kursListe)
+                Console.WriteLine($"{k.Kode} - {k.Navn} ({k.PåmeldteStudenter.Count} studenter)");
         }
 
-        public void SøkPåKurs()
-        {
-            Console.Write("Søk (kode eller navn): ");
-            string query = Console.ReadLine().ToLower();
-
-            var resultater = kursListe.Where(c => c.Kode.ToLower().Contains(query) || c.Navn.ToLower().Contains(query)).ToList();
-
-            if (resultater.Any())
-            {
-                foreach (var c in resultater)
-                    Console.WriteLine($"- {c.Kode}: {c.Navn}");
-            }
-            else
-            {
-                Console.WriteLine("Ingen kurs funnet.");
-            }
-        }
+        // ================= BOK =================
 
         public void RegistrerBok()
         {
-            Console.Write("Bok ID: ");
+            Console.Write("ID: ");
             string id = Console.ReadLine();
+
             Console.Write("Tittel: ");
             string tittel = Console.ReadLine();
+
             Console.Write("Forfatter: ");
             string forfatter = Console.ReadLine();
-            Console.Write("Utgivelsesår: ");
-            int.TryParse(Console.ReadLine(), out int år);
-            Console.Write("Antall eksemplarer: ");
-            int.TryParse(Console.ReadLine(), out int kopier);
 
-            bøker.Add(new Bok { Id = id, Tittel = tittel, Forfatter = forfatter, År = år, TotaltAntall = kopier, TilgjengeligeEksemplarer = kopier });
-            Console.WriteLine($"Boken '{tittel}' ble registrert!");
+            Console.Write("År: ");
+            int år = int.Parse(Console.ReadLine());
+
+            Console.Write("Antall: ");
+            int antall = int.Parse(Console.ReadLine());
+
+            bøker.Add(new Bok
+            {
+                Id = id,
+                Tittel = tittel,
+                Forfatter = forfatter,
+                År = år,
+                TotaltAntall = antall,
+                TilgjengeligeEksemplarer = antall
+            });
+
+            Console.WriteLine("Bok registrert!");
         }
 
         public void SøkPåBok()
         {
-            Console.Write("Søk etter bok (tittel eller forfatter): ");
+            Console.Write("Søk bok: ");
             string query = Console.ReadLine().ToLower();
 
-            var resultater = bøker.Where(b => b.Tittel.ToLower().Contains(query) || b.Forfatter.ToLower().Contains(query)).ToList();
+            var resultater = bøker
+                .Where(b => b.Tittel.ToLower().Contains(query) ||
+                            b.Forfatter.ToLower().Contains(query));
 
-            if (resultater.Any())
-            {
-                foreach (var b in resultater)
-                    Console.WriteLine($"- ID: {b.Id} | {b.Tittel} av {b.Forfatter} | Tilgjengelig: {b.TilgjengeligeEksemplarer}/{b.TotaltAntall}");
-            }
-            else
-            {
-                Console.WriteLine("Ingen bøker funnet.");
-            }
+            foreach (var b in resultater)
+                Console.WriteLine($"{b.Id} - {b.Tittel} ({b.Forfatter})");
         }
+
+        // ================= LÅN =================
 
         public void LånBok()
         {
-            Console.Write("BrukerID (Student eller Ansatt): ");
-            string brukerId = Console.ReadLine();
-            var bruker = brukere.FirstOrDefault(u => u.Id == brukerId);
+            Console.Write("BrukerID: ");
+            string id = Console.ReadLine();
 
-            if (bruker == null)
-            {
-                Console.WriteLine("Bruker ikke funnet.");
-                return;
-            }
+            var bruker = brukere.FirstOrDefault(b => b.Id == id);
 
-            Console.Write("Bok ID: ");
+            Console.Write("BokID: ");
             string bokId = Console.ReadLine();
+
             var bok = bøker.FirstOrDefault(b => b.Id == bokId);
 
-            if (bok == null)
+            if (bruker == null || bok == null)
             {
-                Console.WriteLine("Boken finnes ikke.");
+                Console.WriteLine("Feil data");
                 return;
             }
 
             if (bok.TilgjengeligeEksemplarer <= 0)
             {
-                Console.WriteLine("Ingen ledige eksemplarer av denne boken akkurat nå.");
+                Console.WriteLine("Ingen tilgjengelige bøker");
                 return;
             }
 
             bok.TilgjengeligeEksemplarer--;
-            var lån = new Lån { Bok = bok, Bruker = bruker };
-            lånListe.Add(lån);
 
-            Console.WriteLine($"{bruker.Navn} har lånt '{bok.Tittel}'. Låne-ID: {lån.LåneId}");
-        }
-
-        public void ReturnerBok()
-        {
-            Console.Write("BrukerID: ");
-            string brukerId = Console.ReadLine();
-            
-            var aktiveLån = lånListe.Where(l => l.Bruker.Id == brukerId && !l.ErReturnert).ToList();
-
-            if (!aktiveLån.Any())
+            lånListe.Add(new Lån
             {
-                Console.WriteLine("Denne brukeren har ingen aktive lån.");
+                Bruker = bruker,
+                Bok = bok
+            });
+
+            Console.WriteLine("Bok lånt!");
+        }
+        public void SettKarakter()
+        {
+            Console.Write("Kurskode: ");
+            string kode = Console.ReadLine();
+
+            var kurs = kursListe.FirstOrDefault(c => c.Kode == kode);
+
+            if (kurs == null)
+            {
+                Console.WriteLine("Kurs finnes ikke.");
                 return;
             }
 
-            Console.WriteLine("Aktive lån:");
-            foreach (var l in aktiveLån)
+            Console.Write("StudentID: ");
+            string studentId = Console.ReadLine();
+
+            var student = kurs.PåmeldteStudenter.FirstOrDefault(s => s.Id == studentId);
+
+            if (student == null)
             {
-                Console.WriteLine($"- LåneID: {l.LåneId} | Bok: {l.Bok.Tittel}");
+                Console.WriteLine("Student ikke funnet.");
+                return;
             }
 
-            Console.Write("Skriv inn LåneID for boken som skal returneres: ");
-            string låneId = Console.ReadLine();
-            
-            var lånSomSkalReturneres = aktiveLån.FirstOrDefault(l => l.LåneId == låneId);
+            Console.Write("Karakter (0-100): ");
+            int karakter = int.Parse(Console.ReadLine());
 
-            if (lånSomSkalReturneres != null)
-            {
-                lånSomSkalReturneres.ReturDato = DateTime.Now;
-                lånSomSkalReturneres.Bok.TilgjengeligeEksemplarer++;
-                Console.WriteLine($"Boken '{lånSomSkalReturneres.Bok.Tittel}' er nå returnert.");
-            }
-            else
-            {
-                Console.WriteLine("Ugyldig LåneID.");
-            }
+            kurs.Karakterer[student] = karakter;
+
+            Console.WriteLine("Karakter lagret!");
         }
+        public void LeggTilPensum()
+        {
+            Console.Write("Kurskode: ");
+            string kode = Console.ReadLine();
+
+            var kurs = kursListe.FirstOrDefault(c => c.Kode == kode);
+
+            if (kurs == null)
+            {
+                Console.WriteLine("Kurs finnes ikke.");
+                return;
+            }
+
+            Console.Write("Pensum: ");
+            string pensum = Console.ReadLine();
+
+            kurs.Pensum.Add(pensum);
+
+            Console.WriteLine("Pensum lagt til!");
+        }
+        public void ReturnerBok()
+        {
+            Console.Write("BrukerID: ");
+            string id = Console.ReadLine();
+
+            var lån = lånListe.FirstOrDefault(l => l.Bruker.Id == id && !l.ErReturnert);
+
+            if (lån == null)
+            {
+                Console.WriteLine("Ingen aktivt lån");
+                return;
+            }
+
+            lån.ReturDato = DateTime.Now;
+            lån.Bok.TilgjengeligeEksemplarer++;
+
+            Console.WriteLine("Bok returnert!");
+        }
+
+        // ================= DUMMY DATA =================
 
         private void LeggTilDummyData()
         {
             brukere.Add(new Student { Id = "S01", Navn = "Ola Nordmann", Epost = "ola@student.no" });
-            brukere.Add(new Utvekslingsstudent { Id = "S02", Navn = "John Doe", Epost = "john@student.no", Hjemmeuniversitet = "MIT", Land = "USA", PeriodeFra = DateTime.Now, PeriodeTil = DateTime.Now.AddMonths(6) });
-            brukere.Add(new Ansatt { Id = "A01", Navn = "Kari Traa", Epost = "kari@uni.no", Avdeling = "IT", Stilling = Stilling.Foreleser });
 
-            bøker.Add(new Bok { Id = "B01", Tittel = "C# for Beginners", Forfatter = "Microsoft", År = 2023, TotaltAntall = 3, TilgjengeligeEksemplarer = 3 });
-            kursListe.Add(new Kurs { Kode = "DAT101", Navn = "Introduksjon til Programmering", Studiepoeng = 10, MaksKapasitet = 2 });
+            brukere.Add(new Ansatt
+            {
+                Id = "A01",
+                Navn = "Kari Traa",
+                Epost = "kari@uni.no"
+            });
+
+            bøker.Add(new Bok
+            {
+                Id = "B01",
+                Tittel = "C# Basics",
+                Forfatter = "Microsoft",
+                År = 2023,
+                TotaltAntall = 3,
+                TilgjengeligeEksemplarer = 3
+            });
+
+            kursListe.Add(new Kurs
+            {
+                Kode = "DAT101",
+                Navn = "Intro Programmering",
+                Studiepoeng = 10,
+                MaksKapasitet = 30
+            });
         }
     }
 }
